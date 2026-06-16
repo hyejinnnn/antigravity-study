@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="title-tag">스마트 공항 길찾기 서비스 - ICN T1</title>
+  <!-- Google Fonts Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+  <div id="auth-screen" class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">✈️</div>
+        <h1 class="logo-text" data-i18n="title">스마트 공항 길찾기 서비스</h1>
+        <p class="logo-sub" data-i18n="subtitle">인천국제공항 제1여객터미널 (ICN T1)</p>
+      </div>
+      
+      <p class="welcome-text" data-i18n="auth_welcome">지상직 동반 스마트 가이드에 오신 것을 환영합니다.</p>
+      
+      <div id="auth-alert" class="alert-box error hidden"></div>
+      <div id="auth-success" class="alert-box success hidden"></div>
+
+      <div class="form-group">
+        <label for="username-input" data-i18n="username">이름 또는 닉네임</label>
+        <input type="text" id="username-input" placeholder="이름을 입력해 주세요">
+      </div>
+
+      <div class="auth-buttons">
+        <button id="btn-login" class="btn btn-primary" data-i18n="login_btn">시작하기</button>
+        <button id="btn-guest" class="btn btn-secondary">게스트로 바로 시작</button>
+      </div>
+
+      <!-- Language selector inside Login screen -->
+      <div class="login-lang-selector">
+        <select id="login-lang-select" class="lang-select">
+          <option value="ko">한국어 (KO)</option>
+          <option value="en">English (EN)</option>
+          <option value="zh_cn">简体中文 (ZH-CN)</option>
+          <option value="zh_tw">繁體中文 (ZH-TW)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION CONTAINER ==================== -->
+  <div id="app-screen" class="app-container hidden">
+    
+    <!-- Sidebar / Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">✈️</span>
+        <div class="brand-info">
+          <h2 data-i18n="title">스마트 공항 길찾기</h2>
+          <span class="brand-sub">ICN T1 Navigation</span>
+        </div>
+      </div>
+
+      <div class="user-profile">
+        <div class="avatar">👩‍✈️</div>
+        <div class="profile-info">
+          <span class="username" id="user-display-name">Ground Crew</span>
+          <span class="role" id="user-role-label">Airport Staff</span>
+        </div>
+        <button id="btn-logout" class="btn-logout" title="로그아웃" data-i18n="logout">🚪</button>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="#" class="nav-item active" data-target="section-dashboard" id="nav-btn-dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text" data-i18n="nav_home">대시보드</span>
+        </a>
+        <a href="#" class="nav-item" data-target="section-register" id="nav-btn-register">
+          <span class="nav-icon">📝</span>
+          <span class="nav-text" data-i18n="nav_register">항공편 등록</span>
+        </a>
+        <a href="#" class="nav-item" data-target="section-qr" id="nav-btn-qr">
+          <span class="nav-icon">📷</span>
+          <span class="nav-text" data-i18n="nav_qr">탑승권 QR 스캔</span>
+        </a>
+        <a href="#" class="nav-item" data-target="section-map" id="nav-btn-map">
+          <span class="nav-icon">🗺️</span>
+          <span class="nav-text" data-i18n="nav_map">길찾기 & 지도</span>
+        </a>
+        <a href="#" class="nav-item" data-target="section-alerts" id="nav-btn-alerts">
+          <span class="nav-icon">🔔</span>
+          <span class="nav-text" data-i18n="nav_alerts">알림 및 상태</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <label for="app-lang-select">🌐 Language</label>
+        <select id="app-lang-select" class="lang-select">
+          <option value="ko">한국어 (KO)</option>
+          <option value="en">English (EN)</option>
+          <option value="zh_cn">简体中文 (ZH-CN)</option>
+          <option value="zh_tw">繁體中文 (ZH-TW)</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- Main Content View Area -->
+    <main class="main-content">
+      
+      <!-- Sticky Active Flight Notification Header -->
+      <header class="content-header">
+        <div class="header-left">
+          <h1 id="header-section-title" data-i18n="nav_home">대시보드</h1>
+        </div>
+        
+        <div id="active-flight-banner" class="active-flight-banner hidden">
+          <div class="flight-badge" id="banner-flight-badge">KE121</div>
+          <div class="flight-details">
+            <span class="banner-gate-label">Gate: <strong id="banner-gate-val">-</strong></span>
+            <span class="banner-countdown-label"><span data-i18n="time_left">탑승 남은 시간</span>: <strong id="banner-time-val">-</strong></span>
+          </div>
+          <div class="flight-status-badge" id="banner-status-badge">대기 중</div>
+        </div>
+      </header>
+
+      <!-- VIEW SECTIONS -->
+      
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="section-dashboard" class="content-section">
+        <div class="dashboard-grid">
+          
+          <div class="card status-overview-card">
+            <h3>✈️ Active Boarding Info</h3>
+            <div id="dashboard-no-flight" class="no-flight-warning">
+              <p data-i18n="no_flights">등록된 항공편이 없습니다...</p>
+              <div class="dashboard-quick-actions">
+                <button class="btn btn-primary" onclick="switchSection('section-qr')" data-i18n="nav_qr">탑승권 QR 스캔</button>
+                <button class="btn btn-secondary" onclick="switchSection('section-register')" data-i18n="nav_register">항공편 등록</button>
+              </div>
+            </div>
+            
+            <div id="dashboard-active-flight" class="active-flight-info-box hidden">
+              <div class="flight-card-detail">
+                <div class="info-row">
+                  <span class="label" data-i18n="flight_num">항공편명</span>
+                  <span class="value" id="dash-flight-no">-</span>
+                </div>
+                <div class="info-row">
+                  <span class="label" data-i18n="flight_gate">탑승구</span>
+                  <span class="value text-primary" id="dash-flight-gate">-</span>
+                </div>
+                <div class="info-row">
+                  <span class="label" data-i18n="flight_time">출발시간</span>
+                  <span class="value" id="dash-flight-time">-</span>
+                </div>
+                <div class="info-row">
+                  <span class="label" data-i18n="flight_boarding_time">탑승시작시간</span>
+                  <span class="value" id="dash-flight-boarding">-</span>
+                </div>
+              </div>
+              
+              <div class="boarding-progress-container">
+                <h4 data-i18n="boarding_status">탑승 상태</h4>
+                <div class="status-indicator-bar" id="dash-status-display">WAITING</div>
+                <div class="time-countdown-display" id="dash-time-countdown">--:--:--</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card ground-crew-tips-card">
+            <h3>👩‍✈️ Airport Ground Crew Quick Guide</h3>
+            <p class="crew-intro">고려대학교 중어중문학과 인재의 글로벌 서비스를 위한 공항 가이드입니다. 고객 응대 시 다국어 통역 안내와 더불어 스마트 서비스를 즉각 안내할 수 있습니다.</p>
+            <ul class="tips-list">
+              <li>
+                <strong>Gate 1-50:</strong> 여객터미널 3층 면세구역 서편(5~18), 중앙(24~35), 동편(42~48)
+              </li>
+              <li>
+                <strong>Gate 101-132:</strong> 탑승동(Concourse) 위치. 중앙 에스컬레이터를 타고 B1층으로 내려가 셔틀트레인을 타야 합니다. (이동 시간 최소 15~20분 추가 소요 안내 필요!)
+              </li>
+              <li>
+                <strong>환승객(Transit):</strong> 타 항공사 연계 시 환승보안검색(Transit Security)을 경유해야 하므로 '환승객 추천 경로'로 안내하면 빠르고 정확하게 인계 가능합니다.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. FLIGHT REGISTRATION VIEW -->
+      <section id="section-register" class="content-section hidden">
+        <div class="card">
+          <h2 data-i18n="flight_reg_title">항공편 정보 등록</h2>
+          <div id="reg-alert" class="alert-box error hidden"></div>
+          <div id="reg-success" class="alert-box success hidden"></div>
+          
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="reg-flight-num" data-i18n="flight_num">항공편명</label>
+              <input type="text" id="reg-flight-num" placeholder="예: KE121, OZ361">
+            </div>
+            <div class="form-group half">
+              <label for="reg-flight-date" data-i18n="flight_date">출발일자</label>
+              <input type="date" id="reg-flight-date">
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="reg-flight-time" data-i18n="flight_time">출발시간</label>
+              <input type="time" id="reg-flight-time">
+            </div>
+            <div class="form-group half">
+              <label for="reg-flight-gate" data-i18n="select_end">지정 탑승구</label>
+              <select id="reg-flight-gate">
+                <option value="Gate_5">5번 게이트 (Gate 5)</option>
+                <option value="Gate_12">12번 게이트 (Gate 12)</option>
+                <option value="Gate_18">18번 게이트 (Gate 18)</option>
+                <option value="Gate_24">24번 게이트 (Gate 24)</option>
+                <option value="Gate_30">30번 게이트 (Gate 30)</option>
+                <option value="Gate_35">35번 게이트 (Gate 35)</option>
+                <option value="Gate_42">42번 게이트 (Gate 42)</option>
+                <option value="Gate_48">48번 게이트 (Gate 48)</option>
+                <option value="Gate_106">106번 게이트 (Concourse Gate 106)</option>
+                <option value="Gate_115">115번 게이트 (Concourse Gate 115)</option>
+                <option value="Gate_123">123번 게이트 (Concourse Gate 123)</option>
+                <option value="Gate_128">128번 게이트 (Concourse Gate 128)</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-submit-flight" class="btn btn-primary btn-block" data-i18n="flight_reg_btn">항공편 등록하기</button>
+        </div>
+
+        <div class="card mt-20">
+          <h2 data-i18n="flight_list_title">나의 등록된 항공편 정보</h2>
+          <div class="table-responsive">
+            <table class="flight-table">
+              <thead>
+                <tr>
+                  <th data-i18n="flight_num">항공편명</th>
+                  <th data-i18n="flight_date">출발일자</th>
+                  <th data-i18n="flight_time">출발시간</th>
+                  <th data-i18n="flight_gate">탑승구</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="registered-flights-list">
+                <!-- dynamically loaded -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BOARDING PASS QR SCANNER VIEW -->
+      <section id="section-qr" class="content-section hidden">
+        <div class="card">
+          <h2 data-i18n="qr_title">탑승권 QR 스캔</h2>
+          <p data-i18n="qr_desc">스마트폰의 모바일 탑승권 또는 종이 탑승권의 QR코드를 웹캠에 비추어 주세요.</p>
+          
+          <div id="qr-alert" class="alert-box error hidden"></div>
+          <div id="qr-success" class="alert-box success hidden"></div>
+
+          <div class="scanner-container">
+            <!-- Camera Viewfinder -->
+            <div class="video-wrapper">
+              <video id="webcam-video" autoplay playsinline></video>
+              <canvas id="qr-canvas" class="hidden"></canvas>
+              <div class="scanner-laser"></div>
+              <div class="scanner-overlay-corner top-left"></div>
+              <div class="scanner-overlay-corner top-right"></div>
+              <div class="scanner-overlay-corner bottom-left"></div>
+              <div class="scanner-overlay-corner bottom-right"></div>
+            </div>
+            
+            <div class="scanner-controls">
+              <button id="btn-start-webcam" class="btn btn-primary" data-i18n="qr_start_cam">웹캠 스캔 시작</button>
+              <button id="btn-stop-webcam" class="btn btn-danger hidden" data-i18n="qr_stop_cam">카메라 끄기</button>
+            </div>
+          </div>
+
+          <div class="divider"><span>OR</span></div>
+
+          <div class="scan-alternative">
+            <h3 data-i18n="qr_upload_file">탑승권 QR 이미지 파일 업로드</h3>
+            <div class="file-drop-area" id="file-drop-zone">
+              <span class="file-drop-icon">📁</span>
+              <span class="file-drop-text">Drag and drop QR Image here or click to browse</span>
+              <input type="file" id="qr-file-input" accept="image/*" class="hidden">
+            </div>
+          </div>
+
+          <div class="demo-buttons-box">
+            <h4>💡 Demo Simulation Buttons</h4>
+            <div class="demo-btn-row">
+              <button id="btn-demo-scan" class="btn btn-outline" data-i18n="qr_demo_btn">데모 탑승권 데이터 불러오기 (KE121)</button>
+              <button id="btn-demo-scan-transit" class="btn btn-outline" data-i18n="qr_demo_btn2">데모 탑승권 데이터 불러오기 (OZ361 - 환승객)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. WAYFINDING & MAP VIEW -->
+      <section id="section-map" class="content-section hidden">
+        <div class="wayfinding-layout">
+          
+          <!-- Map Side Settings Panel -->
+          <div class="wayfinding-controls card">
+            <h2 data-i18n="map_title">실시간 최적 경로 안내</h2>
+            <p class="subtitle-desc" data-i18n="map_desc">현재 위치와 목적지 게이트 간의 맞춤형 경로를 확인하세요.</p>
+            
+            <div class="form-group">
+              <label for="route-start-select" data-i18n="start_pos">출발 위치 설정</label>
+              <select id="route-start-select" class="form-select">
+                <!-- dynamically loaded -->
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="route-end-select" data-i18n="end_pos">목적지 탑승구 설정</label>
+              <select id="route-end-select" class="form-select">
+                <!-- dynamically loaded -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="route_type">경로 추천 옵션</label>
+              <div class="route-type-options">
+                <label class="route-radio-label active">
+                  <input type="radio" name="route-preference" value="fast" checked>
+                  <span class="radio-custom"></span>
+                  <span class="option-text">
+                    <strong data-i18n="route_fast">가장 빠른 경로 (무빙워크 우선)</strong>
+                  </span>
+                </label>
+                <label class="route-radio-label">
+                  <input type="radio" name="route-preference" value="shortest">
+                  <span class="radio-custom"></span>
+                  <span class="option-text">
+                    <strong data-i18n="route_shortest">최단 도보 경로</strong>
+                  </span>
+                </label>
+                <label class="route-radio-label">
+                  <input type="radio" name="route-preference" value="disabled">
+                  <span class="radio-custom"></span>
+                  <span class="option-text">
+                    <strong data-i18n="route_disabled">교통 약자 경로 (계단 제외/E/V 이용)</strong>
+                  </span>
+                </label>
+                <label class="route-radio-label">
+                  <input type="radio" name="route-preference" value="transit">
+                  <span class="radio-custom"></span>
+                  <span class="option-text">
+                    <strong data-i18n="route_transit">환승객 추천 경로 (환승 보안검색)</strong>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button id="btn-find-path" class="btn btn-primary" data-i18n="calc_route">경로 찾기</button>
+              <button id="btn-clear-path" class="btn btn-outline" data-i18n="clear_route">경로 초기화</button>
+            </div>
+
+            <!-- Path Results Output -->
+            <div id="path-results-box" class="path-results hidden">
+              <h3 data-i18n="route_result">경로 정보</h3>
+              <div class="path-summary-metrics">
+                <div class="metric-card">
+                  <span class="metric-label" data-i18n="est_time">예상 소요 시간</span>
+                  <span class="metric-value"><strong id="route-time-val">-</strong> <span data-i18n="minute">분</span></span>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-label" data-i18n="est_dist">거리</span>
+                  <span class="metric-value"><strong id="route-dist-val">-</strong> <span data-i18n="meter">m</span></span>
+                </div>
+              </div>
+
+              <h4 class="directions-heading" data-i18n="realtime_guidance">실시간 진행 방향 안내</h4>
+              <div id="directions-steps-list" class="directions-list">
+                <!-- direction list nodes loaded in Javascript -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Airport Map Visualization Area -->
+          <div class="wayfinding-map card">
+            <div class="map-header-options">
+              <span class="map-label">📍 Incheon T1 Interactive Boarding Map</span>
+              <span class="click-tip" data-i18n="set_current_loc">지도 클릭 지점을 현재 위치로 설정</span>
+            </div>
+            
+            <div class="map-canvas-wrapper">
+              <svg id="airport-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500">
+                <!-- SVGs elements drawn dynamically in map.js -->
+              </svg>
+            </div>
+
+            <!-- Map Legends -->
+            <div class="map-legends">
+              <div class="legend-item"><span class="dot legend-checkin"></span><span>Check-in</span></div>
+              <div class="legend-item"><span class="dot legend-security"></span><span>Security</span></div>
+              <div class="legend-item"><span class="dot legend-gate"></span><span>Gate</span></div>
+              <div class="legend-item"><span class="line legend-moving-walk"></span><span>Moving Walkway</span></div>
+              <div class="legend-item"><span class="line legend-shuttle"></span><span>Shuttle Train</span></div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- 5. NOTIFICATIONS & ALERTS VIEW -->
+      <section id="section-alerts" class="content-section hidden">
+        <div class="alerts-grid">
+          
+          <div class="card boarding-countdown-card">
+            <h2 data-i18n="alert_title">실시간 탑승 알림 및 상태 안내</h2>
+            
+            <div class="flight-countdown-header">
+              <div class="active-badge" id="alerts-flight-no">KE121</div>
+              <div class="countdown-circle">
+                <div class="circle-label" data-i18n="time_left">탑승 시작까지 남은 시간</div>
+                <div class="circle-time" id="alerts-countdown-time">--:--:--</div>
+              </div>
+            </div>
+
+            <div class="status-timeline">
+              <div class="timeline-step" id="timeline-waiting">
+                <div class="step-marker">1</div>
+                <div class="step-label" data-i18n="status_waiting">대기 중</div>
+              </div>
+              <div class="timeline-step" id="timeline-boarding">
+                <div class="step-marker">2</div>
+                <div class="step-label" data-i18n="status_boarding">탑승 중</div>
+              </div>
+              <div class="timeline-step" id="timeline-last-call">
+                <div class="step-marker">3</div>
+                <div class="step-label" data-i18n="status_last_call">최종 탑승 통보</div>
+              </div>
+              <div class="timeline-step" id="timeline-closed">
+                <div class="step-marker">4</div>
+                <div class="step-label" data-i18n="status_closed">탑승 마감</div>
+              </div>
+            </div>
+            
+            <!-- Time Accelerator for Simulator -->
+            <div class="simulation-time-accelerator">
+              <h4>⏰ Boarding Alert Tester (Time Warp Simulator)</h4>
+              <p class="warp-desc">데모 검증을 위해, 출발 시간을 가속화하여 실시간 알림음과 상태 메시지가 전환되는 트리거를 직접 시뮬레이션 할 수 있습니다.</p>
+              <div class="warp-buttons">
+                <button id="btn-warp-boarding" class="btn btn-outline">Trigger: 탑승 개시 (출발 40분 전)</button>
+                <button id="btn-warp-last-call" class="btn btn-outline">Trigger: 파이널 콜 (출발 15분 전)</button>
+                <button id="btn-warp-closed" class="btn btn-outline">Trigger: 탑승 마감 (출발 5분 전)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card alert-settings-card">
+            <h2 data-i18n="alert_settings">음성 및 오디오 안내 설정</h2>
+            
+            <div class="toggle-group">
+              <label class="toggle-switch">
+                <input type="checkbox" id="toggle-voice-guidance" checked>
+                <span class="slider"></span>
+              </label>
+              <div class="toggle-label-box">
+                <span class="toggle-title" data-i18n="voice_guidance">음성 안내 활성화 (TTS)</span>
+                <span class="toggle-desc">경로 이동 방향 및 주요 탑승 알림을 다국어(한국어/영어/중국어) 음성으로 읽어줍니다.</span>
+              </div>
+            </div>
+
+            <div class="toggle-group mt-20">
+              <label class="toggle-switch">
+                <input type="checkbox" id="toggle-chime" checked>
+                <span class="slider"></span>
+              </label>
+              <div class="toggle-label-box">
+                <span class="toggle-title" data-i18n="sound_effect">효과음(딩동) 활성화</span>
+                <span class="toggle-desc">탑승 개시 및 최종 안내 등 상태 변경 시 공항 특유의 차임 사운드를 재생합니다.</span>
+              </div>
+            </div>
+
+            <!-- Boarding Completion Action Box -->
+            <div class="completion-box-wrapper mt-30">
+              <h3 data-i18n="boarding_comp_btn">탑승 완료 처리하기</h3>
+              <p class="completion-desc">탑승구에 이상 없이 도착하여 탑승권을 개찰했거나, 지상직 승무원의 안내가 성공적으로 끝났을 경우 완료 버튼을 눌러 여정을 마무리하세요.</p>
+              <button id="btn-complete-boarding" class="btn btn-success btn-block" data-i18n="boarding_comp_btn">탑승 완료 처리하기</button>
+            </div>
+            
+            <div id="boarding-completion-success-card" class="success-card-block hidden">
+              <div class="success-icon">🎉</div>
+              <h4 data-i18n="status_completed">탑승 완료</h4>
+              <p data-i18n="boarding_comp_desc">안전하게 탑승구에 도착하여 탑승수속을 마쳤습니다. 즐거운 여행 되세요!</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Audio resources for chimes -->
+  <audio id="chime-sound" src="https://assets.mixkit.co/active_storage/sfx/2017/2017-84.wav" preload="auto"></audio>
+
+  <!-- Javascript Modules -->
+  <script src="i18n.js"></script>
+  <script src="map.js"></script>
+  <script src="jsQR.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
